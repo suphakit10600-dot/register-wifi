@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ไฟล์ตัวอย่าง: คัดลอกเป็น WEB-INF/db-config.xml แล้วแก้ค่าที่เป็น DB_*, ROUTER_IP, CHANGE_ME
+  ห้าม commit db-config.xml จริง (มีรหัสผ่าน) ให้ใส่ไว้ใน .gitignore
+
+  แท็กเสริม (ไม่ใส่ก็ได้ ใช้ค่า default ในวงเล็บ) ให้วางในระดับเดียวกับ <db> และ <router>:
+    poolMaxSize (20), poolMinIdle (5), dbConnectionTimeoutMs (3000)
+    routerConnectTimeoutMs (2000), routerReadTimeoutMs (5000), routerMaxConcurrent (20)
+    cacheTtlSeconds (60, 0 = ปิด cache)
+    createRateLimitPerMinute (10), lookupRateLimitPerMinute (10)  (0 = ไม่จำกัด)
+    trustedProxies (ว่าง = ไม่เชื่อ X-Forwarded-For)
+  allowedOrigins ใช้เมื่อมีหน้าเว็บอื่นเรียก API ข้ามโดเมนเท่านั้น (หน้าของโปรเจ็คนี้ไม่ต้องใช้)
+-->
+<config>
+    <db>
+        <driver>org.postgresql.Driver</driver>
+        <url>jdbc:postgresql://DB_HOST:5432/DB_NAME</url>
+        <username>DB_USER</username>
+        <password>CHANGE_ME</password>
+    </db>
+
+
+    <router>
+        <apiUrl>http://ROUTER_IP/api/manager/account/</apiUrl>
+        <apiKey>CHANGE_ME</apiKey>
+        <!--
+          mockMode=true : ยังไม่เรียก Router จริง (ใช้ระหว่างรอใส่ apiUrl)
+                          ผู้ใช้จะได้ username/password ที่ยังเชื่อมต่อ WiFi จริงไม่ได้
+          เมื่อใส่ apiUrl แล้ว ให้เปลี่ยนเป็น false
+          (ถ้า false แต่ apiUrl ว่าง ระบบจะตอบ "ยังไม่พร้อม" และไม่บันทึกข้อมูล)
+        -->
+        <mockMode>true</mockMode>
+    </router>
+
+
+  <allowedOrigins>http://localhost:8080</allowedOrigins>
+</config>

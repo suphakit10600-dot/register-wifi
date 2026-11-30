@@ -1,0 +1,34 @@
+# ===== ความลับ: ห้ามขึ้น Git (มีรหัสผ่าน DB และ apiKey) =====
+# ใช้ WEB-INF/db-config.example.xml เป็นต้นแบบแทน
+WEB-INF/db-config.xml
+
+# ===== ผลลัพธ์จากการคอมไพล์ (สร้างใหม่ได้จาก src/) =====
+WEB-INF/classes/
+*.class
+
+# ===== ไลบรารี: เก็บเฉพาะที่โค้ดใช้จริง ที่เหลือไม่ขึ้น Git =====
+WEB-INF/lib/*
+!WEB-INF/lib/postgresql-*.jar
+!WEB-INF/lib/json-20240205.jar
+!WEB-INF/lib/HikariCP-*.jar
+!WEB-INF/lib/slf4j-api-*.jar
+!WEB-INF/lib/slf4j-jdk14-*.jar
+
+# ===== ไฟล์สำรอง / ไฟล์ขยะ =====
+*.bak
+*.orig
+*.tmp
+/$null
+/javac
+/สำรอง
+
+# ===== โฟลเดอร์ของเครื่องมือ / editor =====
+.vscode/
+.qodo/
+.kiro/
+
+# ===== log =====
+*.log
+
+# ===== เอกสารของหน่วยงาน (เอาออกจากบรรทัดนี้ถ้าต้องการให้ขึ้น Git) =====
+docs/*.pdf

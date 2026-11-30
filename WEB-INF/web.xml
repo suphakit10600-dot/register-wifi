@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                             http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1">
+
+    <servlet>
+        <servlet-name>Test</servlet-name>
+        <servlet-class>com.example.Servlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>GenWifi</servlet-name>
+        <servlet-class>controller.GenWifiServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>Test</servlet-name>
+        <url-pattern>/test</url-pattern>
+    </servlet-mapping>
+
+        <servlet-mapping>
+        <servlet-name>GenWifi</servlet-name>
+        <url-pattern>/api/*</url-pattern>
+    </servlet-mapping>
+
+
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!--
+      ไม่ให้ดาวน์โหลดซอร์สโค้ด สคริปต์ SQL ไฟล์สำรอง และรายงานผ่านเว็บ
+      (ตอบ 403) เนื่องจากโฟลเดอร์เหล่านี้อยู่ใน webroot
+    -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Block source, sql and backup files</web-resource-name>
+            <url-pattern>/src/*</url-pattern>
+            <url-pattern>/reports/*</url-pattern>
+            <url-pattern>/.qodo/*</url-pattern>
+            <url-pattern>/.vscode/*</url-pattern>
+            <url-pattern>*.java</url-pattern>
+            <url-pattern>*.sql</url-pattern>
+            <url-pattern>*.bak</url-pattern>
+            <url-pattern>/js/script_bak.js</url-pattern>
+            <url-pattern>/$null</url-pattern>
+            <url-pattern>/javac</url-pattern>
+        </web-resource-collection>
+        <auth-constraint />
+    </security-constraint>
+
+</web-app>

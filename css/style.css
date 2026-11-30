@@ -1,0 +1,487 @@
+/* ============================================================
+   style.css — ไม่มีการพึ่ง CDN หรือไฟล์ภายนอกใดๆ ทั้งสิ้น
+   ใช้ font ที่มีอยู่ในเครื่อง Windows อยู่แล้ว (ไม่ต้องโหลดจากเน็ต)
+   ============================================================ */
+
+:root {
+  --primary-50: #EAF4F5;
+  --primary-500: #1D7A85;
+  --primary-600: #166069;
+  --ink-900: #1A2B33;
+  --ink-600: #3F535B;
+  --ink-400: #5C6B73;
+  --mist-50: #F3F8FA;
+  --mist-100: #EAF2F8;
+  --mist-200: #D7E3EA;
+  --red-600: #DC2626;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Leelawadee UI", "Segoe UI", Tahoma, "TH Sarabun New", sans-serif;
+  background: var(--mist-100);
+  color: var(--ink-900);
+}
+
+button, input, select, datalist {
+  font-family: inherit;
+}
+
+.hidden { display: none !important; }
+
+/* ------------------------------------------------------------
+   Layout
+------------------------------------------------------------ */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+.page {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------
+   Header
+------------------------------------------------------------ */
+.header { text-align: center; margin-bottom: 8px; }
+.logo {
+  height: 100px !important;
+  max-width: 300px !important;
+  object-fit: contain;
+  margin: 0 auto 6px auto;
+  display: block;
+}
+.title { font-size: 18px; font-weight: 700; line-height: 1.3; margin: 0; }
+.subtitle { font-size: 12px; color: var(--ink-400); margin: 2px 0 0 0; }
+
+/* ------------------------------------------------------------
+   Card (ฟอร์ม / success)
+------------------------------------------------------------ */
+
+
+.card {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--mist-200);
+  border-radius: 24px;
+  box-shadow: 0 10px 25px rgba(26, 43, 51, 0.08);
+  padding: 20px;
+}
+.success-card { text-align: center; }
+
+/* ------------------------------------------------------------
+   Form fields
+------------------------------------------------------------ */
+
+
+.field-group { margin-bottom: 10px; }
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight:700;
+  margin-bottom: 4px;
+}
+.required { color: var(--red-600); }
+.optional { color: var(--ink-400); font-weight: 400; font-size: 12px; }
+
+.field-input {
+  width: 100%;
+  font-size: 16px;
+  border: 2px solid var(--mist-200);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--ink-900);
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.field-input::placeholder { color: rgba(92, 107, 115, 0.6); }
+.field-input:focus {
+  outline: none;
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgba(29, 122, 133, 0.18);
+}
+.field-select {
+  font-size: 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  padding-right: 32px;
+}
+
+.field-error { font-size: 12px; color: var(--red-600); margin: 4px 0 0 0; }
+.field-hint { font-size: 11px; color: var(--ink-400); margin: 4px 0 0 0; }
+
+.name-row {
+  display: grid;
+  grid-template-columns: minmax(90px, max-content) 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: start;
+}
+.name-row .field-label {
+  white-space: nowrap;
+}
+/* ------------------------------------------------------------
+   แถวเบอร์โทร + ปุ่มค้นหา (อยู่แถวเดียวกัน ปุ่มชิดขวา)
+------------------------------------------------------------ */
+.phone-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.phone-row .field-input {
+  flex: 1;
+  min-width: 0; /* กัน input ดันปุ่มล้นจอบนมือถือ */
+}
+
+.btn-check-inline {
+  flex-shrink: 0;
+  width: auto;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+
+  background-color: var(--mist-200);
+  color: var(--ink-400);
+
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  cursor: not-allowed;
+  transition: background-color .15s ease, transform .1s ease;
+}
+
+.btn-check-inline:not(:disabled) {
+  background-color: var(--primary-500);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-check-inline:not(:disabled):hover {
+  background-color: var(--primary-600);
+}
+
+.btn-check-inline:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 360px) {
+  .btn-check-inline {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+/* ------------------------------------------------------------
+   Radio cards (IPD / OPD / Visitor)
+------------------------------------------------------------ */
+.radio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.radio-row-3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.radio-row-3 .radio-option {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 8px 4px;
+}
+.radio-row-3 .radio-text {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.radio-row-3 .radio-sub {
+  font-size: 9px;
+}
+.radio-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+.radio-option {
+ display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 64px; /* หรือ 72px ตามต้องการ */
+  border: 2px solid var(--mist-200);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.radio-input:checked + .radio-option {
+  border-color: var(--primary-500);
+  background-color: var(--primary-50);
+  box-shadow: 0 0 0 2px rgba(29, 122, 133, 0.15);
+}
+.radio-input:checked + .radio-option .radio-dot { border-color: var(--primary-500); }
+.radio-input:checked + .radio-option .radio-dot::after { transform: scale(1); }
+.radio-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.3;
+  flex: 1;
+}
+.radio-sub { font-size: 10px; color: var(--ink-400); font-weight: 400; }
+
+/* ------------------------------------------------------------
+   Conditional fields (เลขห้อง / VN) — เปิด-ปิดแบบ animate
+------------------------------------------------------------ */
+.conditional-field {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .2s ease, opacity .15s ease;
+}
+.conditional-field.open { grid-template-rows: 1fr; opacity: 1; }
+.conditional-field > div { overflow: hidden; }
+.conditional-inner { padding-top: 2px; }
+
+/* ------------------------------------------------------------
+   Checkbox ยอมรับเงื่อนไข
+------------------------------------------------------------ */
+.agree-row { margin-bottom: 12px; }
+.agree-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+.big-check {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--primary-500);
+}
+.agree-text { font-size: 12px; color: var(--ink-600); line-height: 1.4; }
+.link-text { color: var(--primary-500); text-decoration: underline; text-underline-offset: 2px;}
+a.link-text {
+    font-size: 11px !important;
+    color: #0066cc;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* ------------------------------------------------------------
+   Buttons
+------------------------------------------------------------ */
+.btn-primary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--primary-500);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .1s ease;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled {
+  background: var(--mist-200);
+  color: var(--ink-400);
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-connect { margin-bottom: 8px; }
+.btn-text {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--primary-500);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------
+   Success card
+------------------------------------------------------------ */
+.success-icon-circle {
+  width: 48px; height: 48px;
+  border-radius: 9999px;
+  background: var(--primary-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px auto;
+}
+.success-icon { width: 24px; height: 24px; color: var(--primary-500); }
+.success-title { font-size: 18px; font-weight: 700; margin: 0 0 2px 0; }
+.success-subtitle { font-size: 12px; color: var(--ink-400); margin: 0 0 12px 0; }
+
+.cred-box {
+  background: var(--mist-50);
+  border-radius: 16px;
+  padding: 12px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.cred-box > div + .cred-divider,
+.cred-box > div { margin-bottom: 8px; }
+.cred-box > div:last-child { margin-bottom: 0; }
+.cred-label { font-size: 11px; color: var(--ink-400); margin: 0 0 2px 0; }
+.cred-value { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; margin: 0; }
+.cred-divider { height: 1px; background: var(--mist-200); margin: 8px 0; }
+
+/* ------------------------------------------------------------
+   Toast แจ้งเตือน error
+------------------------------------------------------------ */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  z-index: 9999;
+  width: 92%;
+  max-width: 400px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .25s ease, opacity .25s ease;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+.toast-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--red-600);
+  color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  padding: 10px 16px;
+}
+.toast-icon { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; }
+.toast-box p { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
+
+/* ------------------------------------------------------------
+   Spinner (loading บนปุ่ม)
+------------------------------------------------------------ */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 18px; height: 18px;
+  border: 3px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 9999px;
+  animation: spin .7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none !important; }
+}
+
+
+@media (max-width: 360px) {
+  .radio-row-3 .radio-text { font-size: 11px; }
+  .radio-row-3 .radio-sub { font-size: 8px; }
+}
+
+/* ------------------------------------------------------------
+   Footer
+------------------------------------------------------------ */
+.footer-note { text-align: center; font-size: 10px; color: var(--ink-400); margin: 8px 0 0 0; }
+
+/* ------------------------------------------------------------
+   Responsive breakpoints
+------------------------------------------------------------ */
+
+/* Tablet: ≥ 600px */
+@media (min-width: 600px) {
+  .app-shell { padding: 24px 32px; }
+  .page { max-width: 480px; }
+  .card { padding: 28px; }
+  .field-input { font-size: 15px; }
+  /* .name-row { grid-template-columns: 110px 1fr; } */
+}
+
+/* Desktop: ≥ 1024px */
+@media (min-width: 1024px) {
+  .app-shell {
+    padding: 40px;
+    background: linear-gradient(135deg, #d0eaf0 0%, var(--mist-100) 60%);
+  }
+  .page { max-width: 520px; }
+  .card {
+    padding: 36px;
+    border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(26, 43, 51, 0.12);
+  }
+  
+  .title { font-size: 22px; }
+  .field-label { font-size: 15px; }
+  .btn-primary { font-size: 17px; padding: 14px; }
+  /* .name-row { grid-template-columns: 120px 1fr; gap: 12px; } */
+}
+
+/* Small phone: ≤ 360px */
+@media (max-width: 360px) {
+  .app-shell { padding: 12px; }
+  .card { padding: 14px; border-radius: 18px; }
+  /* .name-row { grid-template-columns: 1fr; } */
+  .radio-text { font-size: 13px; }
+  .field-input { padding: 9px 12px; }
+}
+
+/* ------------------------------------------------------------
+   ช่องที่กรอก/เลือกไม่ครบ (ไฮไลต์เมื่อกดลงทะเบียน)
+------------------------------------------------------------ */
+@keyframes field-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.field-input.is-invalid,
+.field-input.border-red-400,
+input.is-invalid,
+select.is-invalid {
+  border-color: var(--red-600) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+.radio-row.is-invalid,
+.agree-row.is-invalid {
+  outline: 2px solid var(--red-600);
+  outline-offset: 3px;
+  border-radius: 12px;
+  animation: field-shake .3s ease;
+}
+
+.field-input.is-invalid {
+  animation: field-shake .3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-input.is-invalid,
+  .radio-row.is-invalid,
+  .agree-row.is-invalid { animation: none !important; }
+}

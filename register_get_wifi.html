@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>ลงทะเบียนขอใช้ WiFi</title>
+  <link rel="stylesheet" href="css/style.css?v=20261130">
+  <style>
+    .cred-expire {
+      font-size: 12px;
+      color: var(--ink-600);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .cred-expire strong {
+      color: var(--red-600);
+      font-weight: 700;
+    }
+
+    #outExpire {
+      font-weight: 700;
+      color: var(--primary-500);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Toast (error) -->
+  <div id="toast" class="toast">
+    <div class="toast-box">
+      <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <p id="toastMessage">เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div class="page">
+
+      <!-- Header / signature -->
+      <div class="header">
+        <img class="logo" src="images/logo/logo.png" alt="โรงพยาบาลปางปะกอก9" />
+        <h1 class="title">ลงทะเบียนขอใช้ WiFi</h1>
+
+      </div>
+
+      <!-- FORM CARD -->
+      <form id="wifiForm" class="card" novalidate>
+        <!-- สัญชาติ -->
+        <div class="field-group">
+          <span class="field-label">สัญชาติ (nationality) <span class="required">*</span></span>
+          <div class="radio-row">
+            <div class="radio-card">
+              <input type="radio" id="natThai" name="nationality" value="thai" class="radio-input" required checked />
+              <label for="natThai" class="radio-option">
+                <span class="radio-dot"></span>
+                <span class="radio-text">ไทย TH <br></span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="natForeign" name="nationality" value="foreign" class="radio-input" required />
+              <label for="natForeign" class="radio-option">
+                <span class="radio-dot"></span>
+                <span class="">International Visitor</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- เลข Passport + ประเทศ (คนต่างชาติ) -->
+        <div id="passportFieldWrap" class="conditional-field">
+          <div>
+            <div class="field-group conditional-inner">
+              <label for="countrySelect" class="field-label">ประเทศ (Country)<span class="required">*</span></label>
+              <input type="text" id="countrySelect" name="country" list="countryList" placeholder="country"
+                autocomplete="off" class="field-input" />
+            </div>
+            <div class="field-group conditional-inner">
+              <label for="passport" class="field-label">เลข (Passport)<span class="required">*</span></label>
+              <input type="text" id="passport" name="passport" placeholder="xxxxxxxx" class="field-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- เบอร์โทรศัพท์ + ปุ่มค้นหา (แถวเดียวกัน) -->
+        <div class="field-group">
+          <label for="phone" class="field-label">
+            เบอร์โทรศัพท์ (Phone number)<span class="required">*</span>
+          </label>
+
+          <div class="phone-row">
+            <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="10"
+              placeholder="กรุณากรอกเบอร์โทรศัพท์" class="field-input" required />
+            <button id="check" type="button" class="btn-check-inline">
+              ค้นหา
+            </button>
+          </div>
+
+          <p id="phoneError" class="field-error hidden">กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก</p>
+          <p class="field-hint">สำหรับผู้รับบริการที่เคยลงทะเบียนแล้ว กดค้นหาเพื่อดึงข้อมูล WiFi เดิม</p>
+        </div>
+
+        <!-- คำนำหน้า + ชื่อ -->
+        <div class="name-row">
+          <div class="field_title">
+            <label for="prefix" class="field-label" id="title">คำนำหน้า (Title)<span class="required">*</span></label>
+            <select id="prefix" name="prefix" class="field-input field-select" required disabled>
+              <option value="" disabled selected>เลือกสัญชาติก่อน</option>
+            </select>
+          </div>
+          <div>
+            <label for="firstName" class="field-label">ชื่อ (Firstname)<span class="required">*</span></label>
+            <input type="text" id="firstName" name="firstName" placeholder="ชื่อ" class="field-input" required />
+          </div>
+        </div>
+
+        <!-- นามสกุล -->
+        <div class="field-group">
+          <label for="lastName" class="field-label">นามสกุล (Lastname)<span class="required">*</span></label>
+          <input type="text" id="lastName" name="lastName" placeholder="นามสกุล" class="field-input" required />
+        </div>
+
+        <!-- ประเภทผู้ป่วย -->
+        <div class="field-group">
+          <span class="field-label">ประเภทผู้ป่วย (Patient Type) <span class="required">*</span></span>
+          <div class="radio-row radio-row-3">
+            <div class="radio-card">
+              <input type="radio" id="patientOPD" name="patientType" value="OPD" class="radio-input" required />
+              <label for="patientOPD" class="radio-option">
+                <span class="radio-text">OPD<br><span class="radio-sub" id="opdExpireLabel">(ผู้ป่วยนอก)</span></span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="patientIPD" name="patientType" value="IPD" class="radio-input" required />
+              <label for="patientIPD" class="radio-option">
+                <span class="radio-dot"></span>
+                <span class="radio-text">IPD<br><span class="radio-sub" id="ipdExpireLabel">(ผู้ป่วยใน)</span></span>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input type="radio" id="visitor" name="patientType" value="visitor" class="radio-input" required />
+              <label for="visitor" class="radio-option">
+                <span class="radio-text">Visitor<br><span class="radio-sub" id="visitorExpireLabel"></span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- เลขห้อง (IPD) -->
+        <div id="roomFieldWrap" class="conditional-field">
+          <div>
+            <div class="field-group conditional-inner">
+              <label for="roomNumber" class="field-label" id="numberRoom">เลขห้อง (Room Number)<span
+                  class="required">*</span></label>
+              <input type="text" id="roomNumber" name="roomNumber" placeholder="" class="field-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- VN (OPD) -->
+        <div id="vnFieldWrap" class="conditional-field">
+          <div>
+            <div class="field-group conditional-inner">
+              <label for="vnNumber" class="field-label">เลข VN (VN Number)<span class="optional">(ถ้ามี)</span></label>
+              <input type="text" id="vnNumber" name="vnNumber" placeholder="" class="field-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- เลขพนักงาน / หมายเหตุ (Visitor) -->
+        <div id="visitorFieldWrap" class="conditional-field">
+          <div>
+            <div class="field-group conditional-inner">
+              <label for="visitorNumber" class="field-label">
+                หมายเหตุ (Visitor Comment)<span class="required">*</span>
+              </label>
+              <input type="text" id="visitorNumber" name="visitorNumber" placeholder="" class="field-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ยอมรับเงื่อนไข (บังคับ) -->
+        <div class="agree-row">
+          <input type="checkbox" id="agreeTerms" name="agreeTerms" class="big-check" required />
+
+          <label for="agreeTerms" class="agree-text" id="agreeLabelText">
+            ฉันยอมรับนโยบายความเป็นส่วนตัว
+          </label>
+
+          <a href="/register-wifi/docs/PrivacyNoticeExternal-BPK9.pdf" class="link-text" id="agreeLinkText"
+            target="_blank" rel="noopener noreferrer">
+            อ่านข้อมูลเพิ่มเติม
+          </a>
+          <span class="required">*</span>
+        </div>
+
+        <!-- ยินยอมรับข่าวสาร (ไม่บังคับ) -->
+        <div class="agree-row">
+          <label class="agree-label">
+            <input type="checkbox" id="marketingConsent" name="marketingConsent" class="big-check" />
+            <span class="agree-text" id="marketingText">ยินดีให้ใช้ในการส่งข้อมูลข่าวสาร <span
+                class="optional">(ไม่บังคับ)</span></span>
+          </label>
+        </div>
+
+        <!-- ปุ่มลงทะเบียน -->
+        <button type="submit" id="submitBtn" class="btn-primary">
+          <span id="submitLabel">ลงทะเบียน</span>
+        </button>
+      </form>
+
+      <!-- SUCCESS CARD -->
+      <div id="successCard" class="card success-card hidden">
+        <div class="success-icon-circle">
+          <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+        </div>
+        <h2 class="success-title">ลงทะเบียนสำเร็จ</h2>
+        <p class="success-subtitle">ใช้ข้อมูลด้านล่างเพื่อเชื่อมต่อ WiFi</p>
+
+        <div class="cred-box">
+          <div>
+            <p class="cred-label">ชื่อผู้ใช้ (Username)</p>
+            <p id="outUsername" class="cred-value">-</p>
+          </div>
+          <div class="cred-divider"></div>
+          <div>
+            <p class="cred-label">รหัสผ่าน (Password)</p>
+            <p id="outPassword" class="cred-value">-</p>
+          </div>
+        </div>
+        <p class="cred-expire">
+          สามารถใช้ได้ถึง
+          <span id="outExpire">
+            <span id="outExpireDate">-</span> <strong>(Expire)</strong>
+          </span>
+        </p>
+        <button id="connectBtn" class="btn-primary btn-connect">
+          เชื่อมต่อ WiFi
+        </button>
+        <button id="backBtn" type="button" class="btn-text">
+          กลับไปหน้าแรก
+        </button>
+      </div>
+
+      <p class="footer-note">หากต้องการความช่วยเหลือ ติดต่อเจ้าหน้าที่ประชาสัมพันธ์</p>
+    </div>
+  </div>
+
+  <script src="js/script.js?v=20261130"></script>
+  <script>
+    const natThai = document.getElementById('natThai');
+    const natForeign = document.getElementById('natForeign');
+    const roomNumberLabel = document.getElementById('numberRoom');
+
+    const agreeLabelText = document.getElementById('agreeLabelText');
+    const agreeLinkText = document.getElementById('agreeLinkText');
+    const marketingText = document.getElementById('marketingText');
+
+    // ฟังก์ชันเปลี่ยนภาษา
+    function updateLanguage() {
+      const isForeign = natForeign.checked;
+
+if (roomNumberLabel) {
+  roomNumberLabel.innerHTML = isForeign
+    ? 'Room Number <span class="required">*</span>'
+    : 'เลขห้อง (Room Number) <span class="required">*</span>';
+}
+
+      if (agreeLabelText) {
+        agreeLabelText.textContent = isForeign
+          ? 'I agree to the Privacy Policy'
+          : 'ฉันยอมรับนโยบายความเป็นส่วนตัว';
+      }
+
+      if (agreeLinkText) {
+        agreeLinkText.textContent = isForeign ? 'Read more' : 'อ่านข้อมูลเพิ่มเติม';
+      }
+
+      if (marketingText) {
+        marketingText.innerHTML = isForeign
+          ? 'I consent to receive communications <span class="optional">(optional)</span>'
+          : 'ยินดีให้ใช้ในการส่งข้อมูลข่าวสาร <span class="optional">(ไม่บังคับ)</span>';
+      }
+    }
+
+    // ฟัง event ตอนเปลี่ยน radio
+    natThai.addEventListener('change', updateLanguage);
+    natForeign.addEventListener('change', updateLanguage);
+
+    // โหลดครั้งแรก
+    updateLanguage();
+
+    const linkTextEl = document.querySelector('.link-text');
+    if (linkTextEl) {
+      linkTextEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+      });
+    }
+  </script>
+
+</body>
+
+</html>
