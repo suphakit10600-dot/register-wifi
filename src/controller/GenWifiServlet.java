@@ -68,6 +68,15 @@ public class GenWifiServlet extends HttpServlet {
     private RateLimiter createLimiter;
     private RateLimiter lookupLimiter;
 
+    /**
+     * ผลตรวจฐานข้อมูลล่าสุดของ /api/status (จำไว้ 10 วินาที)
+     */
+    private static final long STATUS_CACHE_MS = 10000L;
+
+    private final Object statusLock = new Object();
+    private volatile long statusCheckedAt = 0L;
+    private volatile boolean statusDbOk = true;
+
     @Override
     public void init(ServletConfig servletConfig)
             throws ServletException {
@@ -206,6 +215,13 @@ public class GenWifiServlet extends HttpServlet {
                 return;
             }
 
+            if ("/status".equals(path)) {
+
+                handleStatus(resp);
+
+                return;
+            }
+
             if ("/prefixes".equals(path)) {
 
                 handlePrefixes(req, resp);
@@ -298,6 +314,90 @@ public class GenWifiServlet extends HttpServlet {
 
         resp.setStatus(
                 HttpServletResponse.SC_NO_CONTENT);
+    }
+
+    /**
+     * GET /api/status
+     *
+     * ให้หน้าเว็บถามว่าฐานข้อมูลใช้งานได้หรือไม่ เพื่อแจ้งผู้ใช้ทันทีถ้าหลุด
+     * (ไม่ต้องรอให้กดลงทะเบียนแล้วล้ม) ผลถูกจำไว้สั้น ๆ ตาม STATUS_CACHE_MS
+     * เพื่อไม่ให้ client จำนวนมากที่ถามพร้อมกันทำให้ thread ของ Tomcat ค้าง
+     * ตอนที่ DB หลุด (การทดสอบหนึ่งครั้งรอได้ไม่เกิน connectionTimeout)
+     */
+    private void handleStatus(
+            HttpServletResponse resp)
+            throws IOException {
+
+        resp.setHeader(
+                "Cache-Control",
+                "no-store");
+
+        if (isDatabaseUp()) {
+
+            sendJson(
+                    resp,
+                    200,
+                    new JSONObject()
+                            .put("ok", true)
+                            .put("db", true));
+
+            return;
+        }
+
+        resp.setHeader(
+                "Retry-After",
+                "30");
+
+        sendJson(
+                resp,
+                503,
+                new JSONObject()
+                        .put("ok", false)
+                        .put("db", false)
+                        .put("message",
+                                "ระบบฐานข้อมูลขัดข้อง ขณะนี้ลงทะเบียนไม่ได้"));
+    }
+
+    private boolean isDatabaseUp() {
+
+        long now =
+                System.currentTimeMillis();
+
+        if (now - statusCheckedAt < STATUS_CACHE_MS) {
+            return statusDbOk;
+        }
+
+        synchronized (statusLock) {
+
+            now = System.currentTimeMillis();
+
+            if (now - statusCheckedAt < STATUS_CACHE_MS) {
+                return statusDbOk;
+            }
+
+            boolean ok;
+
+            try (java.sql.Connection connection =
+                    database.getConnection()) {
+
+                ok = connection.isValid(2);
+
+            } catch (Exception e) {
+
+                ok = false;
+            }
+
+            if (ok != statusDbOk) {
+
+                log("[status] ฐานข้อมูล "
+                        + (ok ? "กลับมาใช้งานได้" : "เชื่อมต่อไม่ได้"));
+            }
+
+            statusDbOk = ok;
+            statusCheckedAt = System.currentTimeMillis();
+
+            return ok;
+        }
     }
 
     private void handlePrefixes(

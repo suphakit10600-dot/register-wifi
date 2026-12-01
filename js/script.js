@@ -529,6 +529,8 @@
 
       prefixLoadFailed = true;
 
+      checkStatus();
+
       // เปิดช่องไว้ เพื่อให้แตะแล้วลองโหลดใหม่ได้
       prefixSelect.disabled = false;
 
@@ -1237,6 +1239,9 @@
 
       } else {
 
+        // ล้มเหลวที่ฝั่งเซิร์ฟเวอร์ (เช่น DB หลุด) ให้อัปเดตแถบแจ้งเตือนทันที
+        checkStatus();
+
         showToast(
           (data && data.message) ||
           t(
@@ -1250,6 +1255,8 @@
     } catch (error) {
 
       console.log(error);
+
+      checkStatus();
 
       showToast(
         t(
@@ -1279,6 +1286,25 @@
 
       // กันกดซ้ำขณะกำลังส่ง
       if (submitting) {
+        return;
+      }
+
+
+      // ระบบ/ฐานข้อมูลใช้งานไม่ได้: ไม่ส่งฟอร์ม ตรวจสถานะใหม่อีกครั้งแล้วบอกผู้ใช้
+      if (serviceDown) {
+
+        checkStatus().then(() => {
+
+          showToast(
+            serviceDown
+              ? serviceDownTitle()
+              : t(
+                'ระบบกลับมาใช้งานได้แล้ว กรุณากดลงทะเบียนอีกครั้ง',
+                'The system is back. Please press Register again'
+              )
+          );
+        });
+
         return;
       }
 
@@ -1406,8 +1432,158 @@
 
 
   // =========================================================
+  // SERVICE STATUS (ฐานข้อมูล/เซิร์ฟเวอร์ใช้งานไม่ได้)
+  //
+  // ถามเซิร์ฟเวอร์เป็นระยะ ถ้า DB หลุดหรือเซิร์ฟเวอร์ไม่ตอบ จะแสดงแถบแจ้งเตือน
+  // บนหน้าและไม่ส่งฟอร์ม เมื่อกลับมาใช้ได้จะซ่อนแถบเองและโหลดข้อมูลที่ขาดซ้ำ
+  // =========================================================
+
+  const STATUS_URL = API_BASE + '/status';
+
+  const STATUS_POLL_MS = 20000;
+
+  const serviceBanner =
+    document.getElementById('serviceBanner');
+
+  const serviceBannerTitle =
+    document.getElementById('serviceBannerTitle');
+
+  const serviceBannerText =
+    document.getElementById('serviceBannerText');
+
+  let serviceDown = false;
+
+  // 'db' = เซิร์ฟเวอร์ตอบว่า DB ใช้ไม่ได้ / 'network' = ติดต่อเซิร์ฟเวอร์ไม่ได้
+  let serviceDownReason = 'db';
+
+
+  function serviceDownTitle() {
+
+    return serviceDownReason === 'network'
+      ? t(
+        'เชื่อมต่อระบบไม่ได้',
+        'Cannot reach the server'
+      )
+      : t(
+        'ระบบฐานข้อมูลขัดข้อง ขณะนี้ลงทะเบียนไม่ได้',
+        'Database unavailable. Registration is not possible right now'
+      );
+  }
+
+
+  function serviceDownText() {
+
+    return serviceDownReason === 'network'
+      ? t(
+        'ตรวจสอบการเชื่อมต่อเครือข่ายแล้วลองใหม่ หรือติดต่อเจ้าหน้าที่',
+        'Please check your network connection and try again, or contact staff'
+      )
+      : t(
+        'กรุณาลองใหม่ภายหลัง หรือติดต่อเจ้าหน้าที่',
+        'Please try again later or contact staff'
+      );
+  }
+
+
+  function renderServiceBanner() {
+
+    if (!serviceBanner) return;
+
+    if (serviceDown) {
+
+      serviceBannerTitle.textContent = serviceDownTitle();
+
+      serviceBannerText.textContent = serviceDownText();
+
+      serviceBanner.classList.remove('hidden');
+
+    } else {
+
+      serviceBanner.classList.add('hidden');
+    }
+  }
+
+
+  function setServiceState(down, reason) {
+
+    const changed =
+      down !== serviceDown ||
+      (down && reason !== serviceDownReason);
+
+    serviceDown = down;
+
+    if (down && reason) {
+      serviceDownReason = reason;
+    }
+
+    // แสดงซ้ำทุกครั้งที่ถามสถานะ เพื่อให้ข้อความตรงกับภาษาที่เลือกอยู่
+    renderServiceBanner();
+
+    if (changed && !down) {
+
+      // กลับมาใช้ได้แล้ว: โหลดข้อมูลที่อาจโหลดไม่สำเร็จตอนที่ระบบหลุด
+      if (prefixLoadFailed) {
+        fetchPrefixes(currentNationality());
+      }
+
+      fetchExpireInfo();
+    }
+  }
+
+
+  async function checkStatus() {
+
+    try {
+
+      const res = await fetch(
+        STATUS_URL,
+        { cache: 'no-store' }
+      );
+
+      // เซิร์ฟเวอร์รุ่นเก่ายังไม่มี /status: ไม่ถือว่าระบบหลุด
+      if (res.status === 404) {
+        return;
+      }
+
+      let data = null;
+
+      try {
+        data = await res.json();
+      } catch (e) {
+        data = null;
+      }
+
+      if (res.ok && data && data.ok) {
+        setServiceState(false);
+      } else {
+        setServiceState(true, 'db');
+      }
+
+    } catch (error) {
+
+      console.log(error);
+
+      setServiceState(true, 'network');
+    }
+  }
+
+
+  document.addEventListener('visibilitychange', () => {
+
+    if (!document.hidden) {
+      checkStatus();
+    }
+  });
+
+
+  // =========================================================
   // INITIAL LOAD
   // =========================================================
+
+  // ตรวจสถานะระบบทันที และถามซ้ำเป็นระยะ
+  checkStatus();
+
+  setInterval(checkStatus, STATUS_POLL_MS);
 
   // โหลด default state สำหรับสัญชาติไทย
   fetchPrefixes('thai');

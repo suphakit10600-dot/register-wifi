@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>ลงทะเบียนขอใช้ WiFi</title>
-  <link rel="stylesheet" href="css/style.css?v=20261130">
+  <link rel="stylesheet" href="css/style.css?v=20261201">
   <style>
     .cred-expire {
       font-size: 12px;
@@ -46,9 +46,23 @@
 
       <!-- Header / signature -->
       <div class="header">
-        <img class="logo" src="images/logo/logo.png" alt="โรงพยาบาลปางปะกอก9" />
+        <img class="logo" src="images/logo/logo.png" alt="logo" />
         <h1 class="title">ลงทะเบียนขอใช้ WiFi</h1>
 
+      </div>
+
+      <!-- แจ้งเตือนเมื่อระบบ/ฐานข้อมูลใช้งานไม่ได้ (script.js แสดง/ซ่อนเอง) -->
+      <div id="serviceBanner" class="service-banner hidden" role="alert" aria-live="assertive">
+        <svg class="service-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <div>
+          <p id="serviceBannerTitle" class="service-banner-title"></p>
+          <p id="serviceBannerText" class="service-banner-text"></p>
+        </div>
       </div>
 
       <!-- FORM CARD -->
@@ -256,7 +270,7 @@
     </div>
   </div>
 
-  <script src="js/script.js?v=20261130"></script>
+  <script src="js/script.js?v=20261201"></script>
   <script>
     const natThai = document.getElementById('natThai');
     const natForeign = document.getElementById('natForeign');
